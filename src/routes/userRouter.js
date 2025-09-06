@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import userModel from '../models/userModel.js';
-import { hashPassword, isValidPassword } from '../utils/utils.js'; // Importa las funciones de hash
+import { hashPassword, isValidPassword } from '../utils/utils.js'; 
 
 const userRouter = Router();
 
-// 🔹 GET (todos los usuarios)
+//  GET (todos los usuarios)
 userRouter.get('/', async (req, res) => {
     try {
         const result = await userModel.find().lean();
@@ -14,7 +14,7 @@ userRouter.get('/', async (req, res) => {
     }
 });
 
-// 🔹 GET (un usuario por ID)
+//  GET (un usuario por ID)
 userRouter.get('/:uid', async (req, res) => {
     const uid = req.params.uid;
     try {
@@ -28,7 +28,7 @@ userRouter.get('/:uid', async (req, res) => {
     }
 });
 
-// 🔹 POST (crear un usuario)
+//  POST (crear un usuario)
 userRouter.post('/', async (req, res) => {
     const { first_name, last_name, email, age, password } = req.body;
     try {
@@ -56,7 +56,7 @@ userRouter.post('/', async (req, res) => {
     }
 });
 
-// 🔹 PUT (actualizar un usuario)
+//  PUT (actualizar un usuario)
 userRouter.put('/:uid', async (req, res) => {
     const uid = req.params.uid;
     const { first_name, last_name, email, age, password } = req.body;
@@ -82,7 +82,7 @@ userRouter.put('/:uid', async (req, res) => {
     }
 });
 
-// 🔹 DELETE (eliminar un usuario)
+//  DELETE (eliminar un usuario)
 userRouter.delete('/:uid', async (req, res) => {
     const uid = req.params.uid;
     try {

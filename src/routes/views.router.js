@@ -1,9 +1,9 @@
-// routes/views.router.js
+
 import express from "express";
 
 const router = express.Router();
 
-// Home (ejemplo: lista de productos o bienvenida)
+// Vista de inicio
 router.get("/", (req, res) => {
   res.render("home", { title: "Bienvenido a la App" });
 });
@@ -18,7 +18,7 @@ router.get("/register", (req, res) => {
   res.render("register", { title: "Registro de Usuario" });
 });
 
-// Vista de perfil (requiere que el usuario esté logueado)
+// Vista de perfil
 router.get("/profile", (req, res) => {
   // Si usás sesiones:
   const user = req.session?.user || null;

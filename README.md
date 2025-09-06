@@ -1,30 +1,27 @@
-# E-commerce: Sistema de Usuarios y Autenticación
+# 🌟 E-commerce: Gestión de Usuarios y Autenticación Segura
 
-Este proyecto de e-commerce cuenta con un sistema de gestión de usuarios seguro y moderno, integrando **encriptación de contraseñas**, **autenticación con JWT** y **estrategias de Passport**.
+En nuestro e-commerce, la **seguridad y la experiencia del usuario** son prioridad. Hemos diseñado un sistema completo de usuarios que combina facilidad de uso, protección de datos y autenticación moderna.
 
-## Modelo de Usuario
+## 👤 Modelo de Usuario
 
-Se creó un modelo `User` con los siguientes campos:
+Cada usuario cuenta con un perfil completo y seguro, con los siguientes datos:
 
-- `first_name` (String): Nombre del usuario.
-- `last_name` (String): Apellido del usuario.
-- `email` (String, único): Correo electrónico del usuario.
-- `age` (Number): Edad del usuario.
-- `password` (String, en formato hash): Contraseña encriptada.
-- `cart` (ID con referencia a `Carts`): Carrito de compras asociado al usuario.
-- `role` (String, valor por defecto `'user'`): Rol del usuario en el sistema.
+- **Nombre:** `first_name`
+- **Apellido:** `last_name`
+- **Email único:** `email` (garantizando que cada usuario sea exclusivo)
+- **Edad:** `age`
+- **Contraseña segura:** `password` (encriptada con el más alto estándar de seguridad)
+- **Carrito de compras:** `cart` (referencia a sus productos seleccionados)
+- **Rol en la plataforma:** `role` (por defecto `'user'`, pero escalable según permisos)
 
-## Encriptación de Contraseña
+## 🔒 Seguridad de Contraseñas
 
-Para garantizar la seguridad de los datos, las contraseñas se encriptan utilizando el paquete `bcrypt` mediante el método `hashSync`.
+La protección de los datos de nuestros usuarios es fundamental. Todas las contraseñas se **encriptan usando bcrypt** mediante `hashSync`, asegurando que la información sensible nunca esté expuesta.
 
-## Estrategias de Passport
+## 🛡️ Estrategias de Autenticación con Passport
 
-Se desarrollaron estrategias de Passport adaptadas al modelo de usuarios, permitiendo la autenticación eficiente y segura dentro del e-commerce.
+Integramos **Passport.js**, una herramienta profesional de autenticación, para manejar inicios de sesión de manera eficiente y segura, totalmente adaptada a nuestro modelo de usuarios.
 
-## Sistema de Login
+## 🔑 Sistema de Login con JWT
 
-El sistema de login está implementado con **JWT (JSON Web Tokens)**, asegurando que las sesiones de usuario sean seguras y persistentes.
-
-
-
+Nuestros usuarios pueden iniciar sesión con confianza gracias a **JSON Web Tokens (JWT)**, que mantienen las sesiones seguras y permiten acceder a sus datos de manera rápida y confiable.

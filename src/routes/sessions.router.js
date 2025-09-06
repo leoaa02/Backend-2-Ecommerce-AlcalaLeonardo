@@ -6,33 +6,33 @@ import passport from "passport";
 
 const router = Router();
 
-// 🔹 Admin hardcodeado
+//  Admin hardcodeado
 const isAdmin = (email, password) => {
     return email === "adminCoder@coder.com" && password === "admin123";
 };
 
-// 👉 Vista de login
+//  Vista de login
 router.get("/login", (req, res) => {
     res.render("login", { title: "Iniciar Sesión" });
 });
 
-// 👉 Vista de registro
+//  Vista de registro
 router.get("/register", (req, res) => {
     res.render("register", { title: "Registro de Usuario" });
 });
 
-// 👉 Registro
+//  Registro
 router.post("/register", async (req, res) => {
     try {
         const { first_name, last_name, email, age, password } = req.body;
 
-        // Chequeamos si ya existe
+        
         const userExists = await userModel.findOne({ email });
         if (userExists) {
             return res.status(400).send("El usuario ya existe");
         }
 
-        // Creamos usuario
+        // Crear usuario
         const newUser = await userModel.create({
             first_name,
             last_name,
@@ -43,14 +43,14 @@ router.post("/register", async (req, res) => {
         });
 
         console.log("✅ Usuario registrado:", newUser.email);
-        res.redirect("/api/sessions/login"); // <-- corregido
+        res.redirect("/api/sessions/login"); 
     } catch (error) {
         console.error("❌ Error en register:", error);
         res.status(500).send("Error al registrar usuario");
     }
 });
 
-// 👉 Login con JWT
+//  Login con JWT
 router.post("/login", async (req, res) => {
     try {
         const { email, password } = req.body;
@@ -64,7 +64,7 @@ router.post("/login", async (req, res) => {
             return res.status(401).send("Contraseña inválida");
         }
 
-        // 🔹 Generamos el token con TODOS los datos
+        //  Generamos el token 
         const token = jwt.sign(
             {
                 id: user._id,
@@ -78,7 +78,7 @@ router.post("/login", async (req, res) => {
             { expiresIn: "1h" }
         );
 
-        // 🔹 Enviamos la cookie y redirigimos
+        
         res.cookie("coderCookieToken", token, {
             maxAge: 60 * 60 * 1000,
             httpOnly: true,
@@ -89,12 +89,12 @@ router.post("/login", async (req, res) => {
         res.status(500).send("Error al iniciar sesión");
     }
 });
-// 👉 Logout
+//  Logout
 router.get("/logout", (req, res) => {
     res.clearCookie("coderCookieToken").redirect("/api/sessions/login");
 });
 
-// 👉 Current (devuelve perfil o JSON)
+// Current 
 router.get("/current", passport.authenticate("jwt", { session: false }), (req, res) => {
     if (!req.user) {
         return res.status(401).send("No hay usuario autenticado");

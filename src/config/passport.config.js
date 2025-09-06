@@ -25,12 +25,12 @@ const initializePassport = () => {
         (req) => {
             let token = null;
             if (req && req.cookies) {
-              token = req.cookies["coderCookieToken"]; // 👈 el nombre de tu cookie
+            token = req.cookies["coderCookieToken"];
             }
             return token;
             },
         ]),
-        secretOrKey: process.env.JWT_SECRET, // 👈 tu secret
+        secretOrKey: process.env.JWT_SECRET, 
         },
         async (jwt_payload, done) => {
         try {

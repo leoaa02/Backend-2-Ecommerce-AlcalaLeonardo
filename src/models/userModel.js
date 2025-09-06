@@ -26,16 +26,16 @@ const userSchema = new mongoose.Schema({
     },
     cart: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "carts", // referencia a la colección de carritos
+    ref: "carts", 
     default: null
     },
     role: {
     type: String,
-    enum: ["user", "admin"], // opcional: restringe valores
+    enum: ["user", "admin"], 
     default: "user"
     }
 }, {
-  timestamps: true // crea createdAt y updatedAt automáticamente
+  timestamps: true 
 });
 
 const userModel = mongoose.model(userCollection, userSchema);
