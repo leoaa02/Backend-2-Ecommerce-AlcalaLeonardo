@@ -1,0 +1,7 @@
+<h2>Bienvenido, {{user.name}} (Rol: {{user.role}})</h2>
+<ul>
+    {{#each products}}
+    <li>{{this.name}} - ${{this.price}}</li>
+    {{/each}}
+</ul>
+<a href="/logout">Cerrar sesión</a>
