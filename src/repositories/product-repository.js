@@ -1,5 +1,6 @@
-import { productDao } from "../daos/product-dao.js";
+import ProductDAO from "../daos/product-dao.js";
 import CustomError from "../utils/custom-error.js";
+import productModel from "../models/product-model.js";
 
 class ProductRepository{
     constructor(dao) {
@@ -49,4 +50,4 @@ class ProductRepository{
         }
     }
 }
-export const productRepository =  new ProductRepository(productDao);
+export const productRepository =  new ProductRepository(new ProductDAO());

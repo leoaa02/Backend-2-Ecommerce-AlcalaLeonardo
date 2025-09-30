@@ -1,10 +1,18 @@
-<h2>Productos disponibles</h2>
-<div class="product-list">
-    {{#each products}}
-        <div class="product-card">
-            <h3>{{this.name}}</h3>
-            <p>{{this.description}}</p>
-            <p><strong>Precio:</strong> ${{this.price}}</p>
-        </div>
-    {{/each}}
-</div>
+<h2>Productos</h2>
+<ul>
+  {{#each products}}
+    <li>
+      <strong>{{this.title}}</strong> - ${{this.price}}
+      <form action="/api/carts/{{this._id}}" method="POST">
+        <button type="submit">Agregar al carrito</button>
+      </form>
+    </li>
+  {{/each}}
+</ul>
+
+{{#if user}}
+  <p>Bienvenido, {{user.first_name}} {{user.last_name}} | <a href="/api/auth/logout">Cerrar sesión</a></p>
+{{else}}
+  <p><a href="/login">Iniciar sesión</a> o <a href="/register">Registrarse</a></p>
+{{/if}}
+

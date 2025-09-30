@@ -7,15 +7,19 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import passport from 'passport';
-import viewsRouter from './src/routes/views.router.js';
 import initializePassport from './src/config/passport.config.js';
 import cookieParser from 'cookie-parser'; 
+
+
 
 // Routers
 import userRouter from './src/routes/userRouter.js';
 import sessionsRouter from './src/routes/sessions.router.js';
 import productsRouter from './src/routes/products.router.js';
-
+import cartRouter from './src/routes/cart.routes.js';
+import ticketRouter from './src/routes/ticket.routes.js';
+import authRouter from './src/routes/auth.routes.js';
+import viewsRouter from './src/routes/views.routes.js';
 // Middlewares
 import { errorHandler } from './src/middlewares/error-handler.js';
 
@@ -36,20 +40,20 @@ mongoose.connect(process.env.MONGO_URI)
   .catch((err) => console.error('❌ Error al conectar con MongoDB:', err));
 
 //  Configuración de sesión con Mongo
+app.use(cookieParser());
 app.use(session({
+  store: MongoStore.create({ mongoUrl: process.env.MONGO_URI }),
   secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
-  store: MongoStore.create({
-    mongoUrl: process.env.MONGO_URI,
-    ttl: 3600 // 1 hora
-  })
+  cookie: { maxAge: 1000 * 60 * 60 } // 1 hora
 }));
 
 //  Inicializar Passport
-app.use(cookieParser());
+
 initializePassport();  
 app.use(passport.initialize());
+app.use(passport.session());
 
 //  Middlewares globales
 app.use(express.json());
@@ -63,11 +67,15 @@ app.engine("handlebars", handlebars.engine({
 }));
 app.set('view engine', 'handlebars');
 app.set('views', path.join(__dirname, 'src', 'views'));
-app.use('/', viewsRouter); 
+
+app.use("/", viewsRouter);
 //  Rutas con prefijo /api
 app.use('/api/users', userRouter);
 app.use('/api/sessions', sessionsRouter);
 app.use('/api/products', productsRouter);
+app.use("/api/carts", cartRouter);
+app.use("/api/tickets", ticketRouter);
+app.use("/api/auth", authRouter);
 
 
 //  Middleware de errores (al final)

@@ -7,7 +7,7 @@
 </head>
 <body>
     <nav>
-        <div>Bienvenido, {{user.name}}</div>
+        <div>Bienvenido, {{user.first_name}}</div>
         <div>
             {{#if (eq user.role "admin")}}
                 <a href="/admin">Administrar Productos</a>
