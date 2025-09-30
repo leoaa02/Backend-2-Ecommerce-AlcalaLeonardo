@@ -1,45 +1,12 @@
 import { cartService } from "../services/cart.service.js";
 
-// Función auxiliar para comprobar acceso
-const canAccessCart = (reqUser, cartUserId) => {
-    return reqUser.role === "admin" || reqUser.id === cartUserId.toString();
-};
-
 export class CartController {
     createCart = async (req, res, next) => {
         try {
-            const { userId } = req.body;
-            if (!canAccessCart(req.session.user, userId)) {
-                return res.status(403).json({ message: "Acceso denegado" });
-            }
-            const cart = await cartService.createCart(userId);
-            res.status(201).json(cart);
-        } catch (error) {
-            next(error);
-        }
-    };
-
-    getAll = async (req, res, next) => {
-        try {
-            if (req.session.user.role !== "admin") {
-                return res.status(403).json({ message: "Acceso denegado" });
-            }
-            const carts = await cartService.getAllCarts();
-            res.status(200).json(carts);
-        } catch (error) {
-            next(error);
-        }
-    };
-
-    getById = async (req, res, next) => {
-        try {
-            const { id } = req.params;
-            const cart = await cartService.getCartById(id);
-            if (!cart) return res.status(404).json({ message: "Carrito no encontrado" });
-            if (!canAccessCart(req.session.user, cart.userId)) {
-                return res.status(403).json({ message: "Acceso denegado" });
-            }
-            res.status(200).json(cart);
+            const userId = req.session.user.id;
+            const cart = await cartService.getCartByUser(userId);
+            req.session.user.cartId = cart._id.toString();
+            res.redirect("/home");
         } catch (error) {
             next(error);
         }
@@ -47,59 +14,34 @@ export class CartController {
 
     getByUser = async (req, res, next) => {
         try {
-            const { userId } = req.params;
-            if (!canAccessCart(req.session.user, userId)) {
-                return res.status(403).json({ message: "Acceso denegado" });
-            }
+            const userId = req.session.user.id;
             const cart = await cartService.getCartByUser(userId);
-            res.status(200).json(cart);
+
+            // Calcular total de forma segura
+            const total = (cart.cartItems || []).reduce(
+                (sum, item) => sum + (item.product?.price || 0) * item.quantity,
+                0
+            );
+
+            res.render("cart", { title: "Mi Carrito", cart, total, user: req.session.user });
         } catch (error) {
-            next(error);
+            console.error(error);
+            res.render("cart", { title: "Mi Carrito", cart: { cartItems: [] }, total: 0, user: req.session.user, error: "Error cargando carrito" });
         }
     };
 
     addProduct = async (req, res, next) => {
         try {
-            const { id } = req.params;
-            const cart = await cartService.getCartById(id);
-            if (!cart) return res.status(404).json({ message: "Carrito no encontrado" });
-            if (!canAccessCart(req.session.user, cart.userId)) {
-                return res.status(403).json({ message: "Acceso denegado" });
+            let cartId = req.session.user.cartId;
+            if (!cartId) {
+                const cart = await cartService.createCart(req.session.user.id);
+                cartId = cart._id.toString();
+                req.session.user.cartId = cartId;
             }
+
             const { productId, quantity } = req.body;
-            const updatedCart = await cartService.addProduct(id, productId, quantity);
-            res.status(200).json(updatedCart);
-        } catch (error) {
-            next(error);
-        }
-    };
-
-    updateCart = async (req, res, next) => {
-        try {
-            const { id } = req.params;
-            const cart = await cartService.getCartById(id);
-            if (!cart) return res.status(404).json({ message: "Carrito no encontrado" });
-            if (!canAccessCart(req.session.user, cart.userId)) {
-                return res.status(403).json({ message: "Acceso denegado" });
-            }
-            const data = req.body;
-            const updated = await cartService.updateCart(id, data);
-            res.status(200).json(updated);
-        } catch (error) {
-            next(error);
-        }
-    };
-
-    deleteCart = async (req, res, next) => {
-        try {
-            const { id } = req.params;
-            const cart = await cartService.getCartById(id);
-            if (!cart) return res.status(404).json({ message: "Carrito no encontrado" });
-            if (req.session.user.role !== "admin") {
-                return res.status(403).json({ message: "Acceso denegado" });
-            }
-            await cartService.deleteCart(id);
-            res.status(204).json({ message: "Carrito eliminado" });
+            await cartService.addProduct(cartId, productId, quantity || 1);
+            res.redirect("/home");
         } catch (error) {
             next(error);
         }

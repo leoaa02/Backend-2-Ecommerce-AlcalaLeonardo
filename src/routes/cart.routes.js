@@ -1,29 +1,19 @@
 import { Router } from "express";
 import { cartController } from "../controllers/cart.controller.js";
+import { isLoggedIn } from "../middlewares/auth.middleware.js";
 import { isAuthenticated } from "../middlewares/auth.middleware.js";
-import { authorizeRole } from "../middlewares/roles.middleware.js";
 
 const cartRouter = Router();
 
-// Crear carrito → solo autenticados
-cartRouter.post("/", isAuthenticated, cartController.createCart);
+// Crear carrito (opcional, se crea al agregar productos)
+cartRouter.post("/", isLoggedIn, cartController.createCart);
 
-// Obtener todos los carritos → solo admin
-cartRouter.get("/", isAuthenticated, authorizeRole("admin"), cartController.getAll);
+// Ver carrito del usuario
+cartRouter.get("/", isLoggedIn, cartController.getByUser);
 
-// Obtener carrito por usuario → solo admin o mismo usuario
-cartRouter.get("/user/:userId", isAuthenticated, cartController.getByUser);
+// Agregar producto al carrito usando cartId de sesión
+cartRouter.post("/:id/products", isLoggedIn, cartController.addProduct);
+cartRouter.post("/products", isAuthenticated, cartController.addProduct);
 
-// Obtener carrito por ID → solo admin o propietario
-cartRouter.get("/:id", isAuthenticated, cartController.getById);
-
-// Agregar producto a un carrito → solo propietario
-cartRouter.post("/:id/products", isAuthenticated, cartController.addProduct);
-
-// Actualizar carrito → solo propietario
-cartRouter.put("/:id", isAuthenticated, cartController.updateCart);
-
-// Eliminar carrito → solo admin
-cartRouter.delete("/:id", isAuthenticated, authorizeRole("admin"), cartController.deleteCart);
 
 export default cartRouter;

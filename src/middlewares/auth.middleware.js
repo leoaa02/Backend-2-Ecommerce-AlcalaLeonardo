@@ -6,11 +6,11 @@ export const isAuthenticated = (req, res, next) => {
     return res.status(401).json({ error: "Not authenticated" });
 };
 
-// Middleware para proteger vistas (HTML)
+// Middleware para proteger vistas 
 export const isLoggedIn = (req, res, next) => {
     if (req.session?.user) {
         return next();
     }
-    // Si no hay sesión, redirige al login
+    
     res.redirect("/login");
 };

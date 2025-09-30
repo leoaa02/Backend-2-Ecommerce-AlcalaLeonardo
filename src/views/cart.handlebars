@@ -1,15 +1,35 @@
-<h2>Mi Carrito</h2>
-<ul>
-  {{#each cartItems}}
-    <li>
-      {{this.product.name}} - Cantidad: {{this.quantity}}
-      <form action="/api/cart/remove/{{this.product._id}}" method="POST">
-        <button type="submit">Eliminar</button>
-      </form>
-    </li>
-  {{/each}}
-</ul>
-<p>Total: ${{total}}</p>
-<form action="/api/cart/checkout" method="POST">
-  <button type="submit">Generar Ticket</button>
-</form>
+<h2 style="text-align: center; margin-bottom: 20px;">Mi Carrito</h2>
+
+{{#if cart.cartItems.length}}
+  <ul style="display: flex; flex-wrap: wrap; gap: 20px; padding: 0; justify-content: center;">
+    {{#each cart.cartItems}}
+      <li style="list-style: none; border: 1px solid #ccc; border-radius: 10px; padding: 15px; width: 220px; text-align: center; box-shadow: 2px 2px 8px rgba(0,0,0,0.1);">
+        <strong>{{this.product.name}}</strong><br>
+        Precio: ${{this.product.price}}<br>
+        Cantidad: {{this.quantity}}<br>
+
+        <form action="/api/cart/remove/{{this.product._id}}" method="POST" style="margin-top: 10px;">
+          <button type="submit" style="padding: 5px 10px; background-color: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer;">
+            Eliminar
+          </button>
+        </form>
+      </li>
+    {{/each}}
+  </ul>
+
+  <p style="text-align: center; font-weight: bold; margin-top: 20px;">Total: ${{total}}</p>
+
+  <form action="/api/cart/checkout" method="POST" style="text-align: center; margin-top: 10px;">
+    <button type="submit" style="padding: 8px 15px; background-color: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer;">
+      Generar Ticket
+    </button>
+  </form>
+{{else}}
+  <p style="text-align: center; margin-top: 20px; font-style: italic;">Tu carrito está vacío 😢</p>
+  <p style="text-align: center;"><a href="/home" style="color: #007bff; text-decoration: none;">Volver a la tienda</a></p>
+{{/if}}
+
+<p style="text-align: center; margin-top: 20px;">
+  <a href="/home" style="color: #007bff; text-decoration: none;">Seguir comprando</a> |
+  <a href="/api/auth/logout" style="color: red; text-decoration: none;">Cerrar sesión</a>
+</p>

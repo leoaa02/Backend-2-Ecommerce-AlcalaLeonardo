@@ -12,16 +12,16 @@ export const registerUserView = (req, res) => {
 };
 
 // Home view con productos
-// Home view
 export const homeView = async (req, res) => {
   try {
-    const products = await productModel.find({});
+    const products = await productModel.find().lean();
     res.render("home", { 
-      title: "Home", 
+      title: "Bienvenido a la App", 
       products,
       user: req.session.user 
     });
   } catch (error) {
+    console.error(error);
     res.status(500).send("Error cargando productos");
   }
 };
@@ -29,11 +29,28 @@ export const homeView = async (req, res) => {
 // Carrito view con items y total
 export const cartView = async (req, res) => {
   try {
-    const cart = await cartModel.findOne({ user: req.user._id }).populate("products.product");
-    const cartItems = cart?.products || [];
-    const total = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
-    res.render("cart", { title: "Carrito", cartItems, total });
+    const userId = req.session.user.id;
+    let cart = await cartModel.findOne({ user: userId }).populate("products.product").lean();
+
+    // Si no tiene carrito, lo creamos
+    if (!cart) {
+      cart = await cartModel.create({ user: userId, products: [] });
+      req.session.user.cartId = cart._id.toString();
+      cart.products = [];
+    }
+
+    const cartItems = cart.products || [];
+    const total = cartItems.reduce((acc, item) => acc + (item.product?.price || 0) * item.quantity, 0);
+
+    res.render("cart", { 
+      title: "Mi Carrito", 
+      cart, 
+      cartItems, 
+      total, 
+      user: req.session.user 
+    });
   } catch (error) {
+    console.error(error);
     res.status(500).send("Error cargando el carrito");
   }
 };

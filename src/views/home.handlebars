@@ -1,18 +1,29 @@
 <h2>Productos</h2>
-<ul>
+
+<ul style="display: flex; flex-wrap: wrap; gap: 20px; padding: 0;">
   {{#each products}}
-    <li>
-      <strong>{{this.title}}</strong> - ${{this.price}}
-      <form action="/api/carts/{{this._id}}" method="POST">
-        <button type="submit">Agregar al carrito</button>
-      </form>
+    <li style="list-style: none; border: 1px solid #ccc; border-radius: 10px; padding: 15px; width: 200px;">
+      <strong>{{this.title}}</strong><br>
+      ${{this.price}}<br>
+      <small>{{this.description}}</small>
+
+  <form action="/api/carts/products" method="POST">
+  <input type="hidden" name="productId" value="{{this._id}}">
+  <button type="submit">Agregar al carrito</button>
+</form>
+
     </li>
   {{/each}}
 </ul>
 
 {{#if user}}
-  <p>Bienvenido, {{user.first_name}} {{user.last_name}} | <a href="/api/auth/logout">Cerrar sesión</a></p>
+  <p style="margin-top: 20px; font-weight: bold;">
+    Bienvenido, {{user.first_name}} {{user.last_name}} |
+    <a href="/api/auth/logout" style="color: red; text-decoration: none;">Cerrar sesión</a> |
+    <a href="/cart" style="color: green; text-decoration: none;">Ver carrito</a>
+  </p>
 {{else}}
-  <p><a href="/login">Iniciar sesión</a> o <a href="/register">Registrarse</a></p>
+  <p>
+    <a href="/login">Iniciar sesión</a> o <a href="/register">Registrarse</a>
+  </p>
 {{/if}}
-
